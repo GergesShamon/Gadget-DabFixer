@@ -26,7 +26,7 @@ It highlights ambiguous links, scores candidate targets with an intelligent reco
 2. Copy `dist/Gadget-DabFixer.js` to `MediaWiki:Gadget-DabFixer.js`
 3. Add to `MediaWiki:Gadgets-definition`:
    ```
-   * DabFixer[ResourceLoader|dependencies=oojs-ui-core,oojs-ui-widgets,oojs-ui-windows,mediawiki.api,mediawiki.notification,mediawiki.util,mediawiki.Title,mediawiki.storage]|Gadget-DabFixer.js
+   * DabFixer[ResourceLoader|dependencies=oojs-ui-core,oojs-ui-widgets,oojs-ui-windows,mediawiki.api,mediawiki.notification,mediawiki.util,mediawiki.Title,mediawiki.storage]|DabFixer.js
    ```
 4. Add description to `MediaWiki:Gadget-DabFixer`:
    ```
