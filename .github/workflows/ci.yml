@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Lint, Test & Build (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['20.x', '22.x']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate i18n JSON files
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            for (const file of fs.readdirSync("i18n").filter(f => f.endsWith(".json"))) {
+              const raw = fs.readFileSync(path.join("i18n", file), "utf8");
+              const data = JSON.parse(raw);
+              if (typeof data !== "object" || data === null || Array.isArray(data)) {
+                throw new Error(`i18n/${file} must be a JSON object`);
+              }
+              console.log(`OK: i18n/${file}`);
+            }
+          '
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Verify production build
+        run: |
+          rm -rf dist
+          npm run build:prod
+          test -s dist/Gadget-DabFixer.js
+          node --check dist/Gadget-DabFixer.js
+
+      - name: Upload build artifacts
+        if: matrix.node-version == '22.x'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gadget-dabfixer-dist
+          path: dist/
+          if-no-files-found: error
